@@ -6,6 +6,8 @@
 **Módulo desarrollado:** FB — Fuerza Bruta  
 **Repositorio:** `ADA_P1_Acevedo_Contreras_Pena`
 
+> Ver **[Metodología del registro de uso de IA](Metodologia-del-registro-de-IA)** para entender cómo se construyó este documento y qué distingue una recomendación de la IA de una decisión efectivamente aplicada al proyecto.
+
 ---
 
 ## Entrada 1 — Definición del registro de uso de IA
