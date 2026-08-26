@@ -628,18 +628,17 @@ También se identificó que la corrida larga de A1 n=6 puede presentar variacion
 
 ---
 
-## Entrada 26 — Archivos adicionales de resultados
+## Entrada 26 — Archivo adicional de resultados
 
-Durante la revisión aparecieron dos archivos que inicialmente no habían sido creados directamente durante el flujo de trabajo:
+Durante la revisión apareció un archivo que inicialmente no había sido creado directamente durante el flujo de trabajo:
 
 ```text
 results/fb_vs_diccionario.png
-results/informe_experimentacion_resultados.md
 ```
 
 Se verificó que sus números coincidían con los CSV oficiales.
 
-Se decidió conservarlos.
+Se decidió conservarlo.
 
 Posteriormente se añadió:
 
@@ -651,20 +650,22 @@ para hacer reproducible la gráfica correspondiente.
 
 ---
 
-## Entrada 27 — Commits y congelación del repositorio
+## Entrada 27 — Congelación del repositorio
 
-Los cambios experimentales y de reproducibilidad fueron organizados y enviados al repositorio en dos tandas.
+El desarrollo del módulo se hizo paso a paso, archivo por archivo, en el orden en que aparece en este registro (alfabeto, hash, fuerza bruta, CLI, diccionario, semilla, validación, experimentación, reproducibilidad de gráficas).
+
+Ese avance no se fue registrando con commits a medida que se hacía — se trabajó de forma offline, sin llevar control de versiones durante el proceso. Al terminar, todos los cambios (implementación, `run_experiments.sh`, resultados, gráficas y sus scripts, README) se organizaron y se subieron al repositorio de una vez.
 
 Se incluyeron:
 
-- actualización de `run_experiments.sh`;
+- código fuente completo del módulo (`src/`);
+- `run_experiments.sh`;
 - `results/tiempos_fb.csv`;
 - `results/comparacion_fb_diccionario.csv`;
 - `plot_tiempos_fb.py`;
-- actualización del README;
+- `plot_fb_vs_diccionario.py`;
 - `results/fb_vs_diccionario.png`;
-- `results/informe_experimentacion_resultados.md`;
-- `plot_fb_vs_diccionario.py`.
+- README actualizado.
 
 Los cambios fueron finalmente **commiteados y pusheados** al repositorio.
 
@@ -697,7 +698,6 @@ resources/
 results/
 ├── comparacion_fb_diccionario.csv
 ├── fb_vs_diccionario.png
-├── informe_experimentacion_resultados.md
 ├── tiempo_vs_n_fb.png
 └── tiempos_fb.csv
 
