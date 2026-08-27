@@ -699,9 +699,28 @@ results/
 ├── comparacion_fb_diccionario.csv
 ├── fb_vs_diccionario.png
 ├── tiempo_vs_n_fb.png
-└── tiempos_fb.csv
+├── tiempos_fb.csv
+└── instancias_txt/
+    ├── a1_n3_peor_caso.txt
+    ├── a1_n4_peor_caso.txt
+    ├── a1_n4_instancia_equipo.txt
+    ├── a1_n5_peor_caso.txt
+    ├── a1_n5_instancia_equipo.txt
+    ├── a2_n3_peor_caso.txt
+    ├── a2_n4_peor_caso.txt
+    ├── a2_n4_instancia_equipo.txt
+    ├── a2_n5_peor_caso.txt
+    ├── a2_n5_instancia_equipo.txt
+    ├── comparacion_a1_n4.txt
+    ├── comparacion_a1_n5.txt
+    ├── comparacion_a2_n4.txt
+    ├── comparacion_a2_n5.txt
+    └── comparacion_control_n9.txt
 
 tests/
+└── .gitkeep
+
+report/
 └── .gitkeep
 
 plot_tiempos_fb.py
@@ -709,5 +728,7 @@ plot_fb_vs_diccionario.py
 run_experiments.sh
 README.md
 ```
+
+`results/instancias_txt/` se agregó después: la rúbrica exige un `.txt` por instancia en `results/`, además de los `.csv` y `.png` — `run_experiments.sh` ahora escribe uno por cada corrida, reusando la misma salida que imprime el CLI.
 
 Se verificó que la implementación, resultados, scripts de reproducibilidad y documentación técnica están actualmente en el repositorio.
