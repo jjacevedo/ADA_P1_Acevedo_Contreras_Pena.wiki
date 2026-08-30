@@ -1,9 +1,8 @@
+#  Módulo FB
 **Proyecto:** ADA_P1_Acevedo_Contreras_Pena  
 **Módulo:** Fuerza Bruta (FB)  
 **Integrante:** `[Jerónimo Contreras]`  
 **Fecha:** 30 de agosto de 2026
-
-> Este documento debe usarse como respaldo de la sección "Contribución individual" del informe. El nombre del integrante y las actividades declaradas deben coincidir con el historial real de commits del repositorio.
 
 ## 1. Actividades realizadas
 
@@ -101,13 +100,13 @@ La contribución se refleja principalmente en:
 - Sección 13 — Análisis de resultados.
 - Sección 14 — Comparación algorítmica.
 
+#  Módulo BT
 
 **Proyecto:** ADA_P1_Acevedo_Contreras_Pena  
 **Módulo:** Backtracking (BT)  
 **Integrante:** `[Jerónimo Contreras]`  
 **Fecha:** 30 de agosto de 2026
 
-> Este documento debe usarse como respaldo de la sección "Contribución individual" del informe. El nombre del integrante y las actividades declaradas deben coincidir con el historial real de commits del repositorio.
 
 ## 1. Actividades realizadas
 
