@@ -284,19 +284,19 @@ resources/diccionario.txt
 La primera entrada era:
 
 ```text
-acceso
+password
 ```
 
 Se calculó su hash:
 
 ```text
-eeba37f773d7ac9a33ab455a97e39c2351f86afd016818ed025fd51f794b403d
+5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8
 ```
 
 Se ejecutó:
 
 ```bash
-./ada_p1_fb dict --hash eeba37f773d7ac9a33ab455a97e39c2351f86afd016818ed025fd51f794b403d
+./ada_p1_fb dict --hash 5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8
 ```
 
 Resultado:
@@ -304,12 +304,14 @@ Resultado:
 ```text
 diccionario=resources/diccionario.txt
 encontrada=1
-password=acceso
+password=password
 candidatos_evaluados=1
-tiempo_ms=0.13375
+tiempo_ms=0.126166
 ```
 
-Como `acceso` era el primer candidato del archivo, se confirmó que el ataque por diccionario encuentra correctamente una coincidencia y detiene la búsqueda inmediatamente.
+Como `password` era el primer candidato del archivo, se confirmó que el ataque por diccionario encuentra correctamente una coincidencia y detiene la búsqueda inmediatamente.
+
+**Nota posterior (29/08/2026):** este `resources/diccionario.txt` resultó ser un archivo provisional, no el oficial de la práctica. El profesor mandó el archivo real por correo (mismo formato, 500 líneas, pero contenido distinto: password/qwerty/admin/letmein/etc.). Se reemplazó el recurso; esta entrada ya está actualizada con el resultado real contra el archivo oficial.
 
 ---
 
@@ -535,7 +537,7 @@ El nuevo encabezado fue:
 alfabeto,n,candidatos_fb,tiempo_fb_ms,encontrada_fb,candidatos_dict,tiempo_dict_ms,encontrada_dict
 ```
 
-El caso de control `acceso123` quedó marcado como `n/a` para FB porque intentar Fuerza Bruta sobre una longitud 9 produciría un espacio de:
+El caso de control (`access123` desde que se reemplazó el diccionario, ver Entrada 13) quedó marcado como `n/a` para FB porque intentar Fuerza Bruta sobre una longitud 9 produciría un espacio de:
 
 ```text
 26⁹
@@ -732,3 +734,19 @@ README.md
 `results/instancias_txt/` se agregó después: la rúbrica exige un `.txt` por instancia en `results/`, además de los `.csv` y `.png` — `run_experiments.sh` ahora escribe uno por cada corrida, reusando la misma salida que imprime el CLI.
 
 Se verificó que la implementación, resultados, scripts de reproducibilidad y documentación técnica están actualmente en el repositorio.
+
+---
+
+## Entrada 29 — Reemplazo del diccionario por el archivo oficial del curso
+
+El profesor envió un anuncio: el `diccionario.txt` (500 candidatos sintéticos) mencionado en el enunciado no estaba disponible, y un equipo lo reportó. El profesor adjuntó el archivo oficial y aclaró que ninguna de las 5 contraseñas propias del equipo debería aparecer ahí (se generan por semilla/LCG), y que eso no es un error — es justo lo que la Sección 8.1 pide discutir.
+
+El `resources/diccionario.txt` que se venía usando hasta ese momento era un archivo provisional, con contenido distinto (incluía `acceso123` como caso de control). Se reemplazó por el archivo oficial (mismo formato: 500 líneas, palabras comunes en inglés — password, 123456, qwerty, letmein, admin, welcome, dragon, monkey, football, baseball, iloveyou, trustno, sunshine, master, shadow, superman, batman, princess, login, starwars, whatever, freedom, ninja, mustang, access — cada una con 20 variantes).
+
+Esto obligó a corregir en cadena:
+
+- El caso de control pasó de `acceso123` a `access123` (sí está en el archivo oficial, en la posición 484 de 500).
+- Se volvieron a correr `run_experiments.sh` y las pruebas manuales de diccionario contra las 5 instancias del equipo, confirmando que se mantiene 0/5 — la conclusión no cambió, solo los números específicos del diccionario.
+- Se actualizaron `README.md`, la nota guardada para el informe, y esta misma entrada del registro (Entrada 13 tenía un ejemplo con la primera palabra del archivo viejo).
+
+Se dejó constancia de que las 5 instancias del equipo (candidatos evaluados, tiempos de fuerza bruta) no cambian con este reemplazo — dependen del alfabeto/semilla, no del diccionario. Solo cambiaron las columnas relacionadas con el diccionario en `comparacion_fb_diccionario.csv`.
