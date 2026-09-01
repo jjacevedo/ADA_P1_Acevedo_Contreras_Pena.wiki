@@ -1,276 +1,183 @@
-#  Módulo FB
-**Proyecto:** ADA_P1_Acevedo_Contreras_Pena  
-**Módulo:** Fuerza Bruta (FB)  
-**Integrante:** `[Jerónimo Contreras]`  
-**Fecha:** 30 de agosto de 2026
+# Contribuciones individuales
 
-## 1. Actividades realizadas
+**Proyecto:** `ADA_P1_Acevedo_Contreras_Pena`
 
-Durante el trabajo del módulo de Fuerza Bruta se realizaron las siguientes actividades:
+Por integrante, en orden alfabético de apellido. Cada sección detalla
+actividades concretas y su respaldo verificable (commits, archivos,
+tests) — la Sección 13 del enunciado dice explícitamente que el docente
+puede contrastar esto contra el historial de commits, así que cada
+actividad listada acá debe poder rastrearse ahí.
 
-### 1.1 Pruebas funcionales
-
-Se diseñaron y ejecutaron casos para comprobar:
-
-- primera contraseña de A1, longitud 2: `aa`;
-- contraseña intermedia de A1, longitud 2: `bb`;
-- última contraseña de A1, longitud 2: `zz`;
-- contraseña inexistente en A1, longitud 2;
-- primera y última contraseña de A2;
-- casos mínimos válidos con `n=1`.
-
-Los resultados permitieron verificar el orden de enumeración, los límites del espacio de búsqueda y el recorrido completo cuando no existe coincidencia.
-
-### 1.2 Pruebas de robustez
-
-Se ejecutaron casos de entrada inválida para:
-
-- alfabeto inexistente;
-- hash vacío;
-- hash demasiado corto;
-- hash con caracteres no hexadecimales;
-- hash con longitud incorrecta;
-- hash de 64 caracteres con caracteres inválidos;
-- `length=0`;
-- `length=-1`.
-
-Se registraron los comportamientos observados y los casos clasificados como PASS/FAIL para la documentación QA.
-
-### 1.3 Validación de la instancia de referencia
-
-Se verificó la instancia:
-
-```text
-Contraseña: abc12
-Alfabeto: A2
-n = 5
-SHA-256:
-8d51feb34e3e69f6fa6dffc577e2c60490cf9a7fcd835f9f6af1505b71d74773
+Verificación rápida de conteo de commits por autor:
+```bash
+git log --format='%an' | sort | uniq -c
 ```
 
-La ejecución de `verify-ref` confirmó:
+---
 
-```text
-Encontrada: SI
-Contraseña recuperada: abc12
-Candidatos evaluados: 50249
-```
+## Juan José Acevedo Otálvaro — Módulo FB
 
-### 1.4 Experimentación
+**11 commits.**
 
-Se recopilaron tiempos y cantidades de candidatos para diferentes alfabetos y tamaños de entrada con el objetivo de contrastar el crecimiento teórico:
+### Implementación
 
-```text
-O(|Σ|^n)
-```
+Desarrollo completo del módulo FB: alfabetos A1/A2
+(`src/fb_alphabet.hpp`), wrapper de SHA-256 sobre picosha2
+(`src/fb_hash.hpp`), enumeración exhaustiva tipo odómetro
+(`src/fb_bruteforce.hpp`), ataque por diccionario
+(`src/fb_dictionary.hpp`), cálculo de la semilla del equipo y
+generador LCG de instancias (`src/fb_seed.hpp`), y la CLI que expone
+todo eso (`src/main.cpp`).
 
-También se registró el punto a partir del cual el costo experimental se vuelve elevado.
+### Corrección del diccionario oficial
 
-### 1.5 Ataque por diccionario
+El diccionario que se venía usando (`resources/diccionario.txt`) era
+un archivo provisional. Cuando el profesor avisó por el foro y adjuntó
+el oficial, se reemplazó el archivo, se recalcularon todos los datos
+que dependían de él (caso de control, tablas de comparación,
+gráficas), y se verificó que las 5 instancias propias del equipo
+seguían sin aparecer en la lista real.
 
-Se verificó el funcionamiento del ataque de diccionario utilizando `resources/diccionario.txt` y se comparó conceptualmente con la estrategia exhaustiva de Fuerza Bruta.
+### Manejo de errores de la CLI
 
-### 1.6 Automatización de pruebas
+Se encontró que un alfabeto inválido o un archivo de diccionario
+inexistente hacían terminar el programa abruptamente (`abort`, sin
+mensaje útil). Se corrigió capturando esas excepciones en `main()` y
+devolviendo un error controlado.
 
-Se creó/ajustó:
+### Experimentación
 
-```text
-tests/test_fb.py
-```
+Corrida de las 7 configuraciones de peor caso y las 5 instancias
+propias del equipo (`run_experiments.sh`), congelación de esos
+resultados en `results/tiempos_fb.csv` y
+`results/comparacion_fb_diccionario.csv`, y scripts de Python para
+regenerar las gráficas de forma reproducible
+(`plot_tiempos_fb.py`, `plot_fb_vs_diccionario.py`).
 
-El test automatizado comprueba la instancia de referencia, casos representativos de búsqueda, generación determinista de instancias y otros comportamientos de la CLI.
+### Documentación
 
-## 2. Evidencia verificable
+README del módulo FB, guía de instalación y ejecución para Mac/Linux/
+Windows, y la wiki completa de uso de IA (registro detallado +
+metodología).
 
-Las actividades deben respaldarse mediante:
+**Respaldo verificable:** commits en `git log` con autor "Juan José
+Acevedo Otálvaro"; `src/fb_*.hpp`; `run_experiments.sh`;
+`plot_tiempos_fb.py`, `plot_fb_vs_diccionario.py`; `results/tiempos_fb.csv`,
+`results/comparacion_fb_diccionario.csv`, `results/instancias_txt/`.
 
-- commits del repositorio;
-- archivo `tests/test_fb.py`;
-- resultados registrados en `QA_FB_BT.md`;
-- scripts y gráficas de experimentación;
-- salida reproducible de los comandos documentados en `README.md`.
+---
 
-## 3. Relación con el informe
+## Jerónimo Contreras — Testing y QA (FB y BT)
 
-La contribución se refleja principalmente en:
+**1 commit** (consolidado — ver detalle abajo).
 
-- Sección 10 — Casos de prueba.
-- Sección 11 — Experimentación.
-- Sección 12 — Resultados.
-- Sección 13 — Análisis de resultados.
-- Sección 14 — Comparación algorítmica.
+### Módulo FB
 
-#  Módulo BT
+**Pruebas funcionales:** se diseñaron y ejecutaron casos para
+comprobar la primera, una intermedia y la última contraseña de A1 y A2
+en n=2, una contraseña inexistente, y casos mínimos con n=1. Esto
+permitió verificar el orden de enumeración y el recorrido completo del
+espacio cuando no hay coincidencia.
 
-**Proyecto:** ADA_P1_Acevedo_Contreras_Pena  
-**Módulo:** Backtracking (BT)  
-**Integrante:** `[Jerónimo Contreras]`  
-**Fecha:** 30 de agosto de 2026
+**Pruebas de robustez:** se probaron entradas inválidas — alfabeto
+inexistente, hash vacío, hash corto, hash con caracteres no
+hexadecimales, hash de longitud incorrecta, `length=0` y `length=-1` —
+y se clasificaron como PASS/FAIL en `report/QA_FB_BT.md`.
 
+**Validación de la instancia de referencia:** se confirmó que
+`verify-ref` recupera `abc12` con 50,249 candidatos evaluados.
 
-## 1. Actividades realizadas
+**Experimentación:** se recopilaron tiempos y candidatos para
+distintos alfabetos y tamaños, contrastando el crecimiento con la cota
+teórica `O(|Σ|ⁿ)`.
 
-Durante el trabajo de pruebas y análisis del módulo de Backtracking se realizaron las siguientes actividades:
+**Diccionario:** se verificó el funcionamiento del ataque por
+diccionario contra `resources/diccionario.txt`, incluyendo la
+regresión posterior al cambio de diccionario (`access123`, posición
+484).
 
-### 1.1 Validación de políticas
+**Automatización:** creación de `tests/test_fb.py`, que compila el
+binario y corre la CLI real (hash de referencia, `verify-ref`,
+búsqueda directa, casos frontera, generación determinista de
+instancias).
 
-Se verificaron las políticas implementadas:
+### Módulo BT
 
-```text
-team
-relaxed
-none
-```
+**Validación de políticas:** se confirmaron los parámetros de `team`,
+`relaxed` y `none`, y la longitud mínima que exige `team` (`2+1+1+1=5`).
 
-Para `team` se confirmó:
+**Casos imposibles:** se probó que `team` en n=3 y n=4 se poda desde la
+raíz (`nodos_visitados=1, soluciones=0`), confirmando la poda por
+factibilidad.
 
-```text
-minLower = 2
-minUpper = 1
-minDigit = 1
-minSymbol = 1
-noConsecutive = 1
-```
+**Validación de conteos:** se corrió `team, n=5` (51,916,800
+soluciones) y `relaxed, n=3` (226,252 soluciones), y ambos se
+contrastaron con un cálculo combinatorio independiente
+(inclusión-exclusión) — coincidencia exacta en los dos casos.
 
-y una longitud mínima de:
+**Comparación con y sin poda:** se corrió `bt-compare` para `none/
+relaxed/team` en n=3, `relaxed` en n=4 y `team` en n=5, confirmando en
+todos los casos que el número de soluciones no cambia con la poda. El
+caso `team, n=5` mostró 95.89% de reducción de nodos y ~14.5× más
+rápido con poda.
 
-```text
-2 + 1 + 1 + 1 = 5
-```
+**Pruebas de tamaño 6:** `team, n=6` (~345.76 s) y `none, n=6` (~23.13
+min), usadas para ubicar el punto donde BT deja de ser práctico.
 
-Para `relaxed` y `none` se verificaron sus parámetros y la permanencia de la restricción `noConsecutive`.
+**Automatización:** mantenimiento de `tests/test_bt.py` (parámetros de
+política, conteos, efecto de la poda, equivalencia de soluciones
+con/sin poda).
 
-### 1.2 Casos imposibles
+**Gráficas:** `results/bt_tiempo_vs_n.png` y
+`results/bt_poda_vs_sin_poda.png`.
 
-Se probaron longitudes que no pueden satisfacer la política `team`:
+**Documentación:** `report/QA_FB_BT.md` completo (22 secciones: desde
+pruebas funcionales hasta conclusiones y evidencia de regresión), y
+actualización del README a una versión unificada para FB y BT.
 
-```text
-team, n=3
-team, n=4
-```
+**Respaldo verificable:** `tests/test_fb.py`, `tests/test_bt.py`,
+`report/QA_FB_BT.md`, `results/bt_tiempo_vs_n.png`,
+`results/bt_poda_vs_sin_poda.png`, `results/graficar_bt.py`,
+`results/graficar_bt_comparacion.py`, commit "Actualiza documentación
+QA y tests".
 
-En ambos casos BT determinó la imposibilidad desde la raíz:
+---
 
-```text
-nodos_visitados = 1
-soluciones = 0
-```
+## Juan Esteban Peña Rojas — Módulo BT
 
-Esto permitió comprobar el funcionamiento de la poda por factibilidad.
+**5 commits.**
 
-### 1.3 Validación de conteos
+### Implementación
 
-Se verificó el resultado de:
+Desarrollo completo del módulo BT en `src/bt_backtracking.hpp`:
+estructura de política (`minLower/minUpper/minDigit/minSymbol` +
+prohibición de consecutivos), función de factibilidad, backtracking
+con poda, versión sin poda para comparar, y cálculo del tamaño teórico
+del árbol completo (`Σ_{k=0}^{n} |Σ|^k`).
 
-```text
-team, n=5
-```
+### Integración
 
-con:
+Los comandos `bt` y `bt-compare` se agregaron al `main.cpp` compartido
+con el módulo FB, como exige la Sección 11 del enunciado (un solo
+`main.cpp` para todo el proyecto).
 
-```text
-soluciones = 51,916,800
-```
+### Corrección de la función de factibilidad
 
-El valor fue contrastado mediante un cálculo combinatorio independiente.
+Se cambió la función de factibilidad de recontar el prefijo completo
+en cada nodo (O(n) por nodo) a llevar los conteos de forma incremental
+como parámetros de la recursión (O(1) por nodo) — corrección que
+también ajustó el `assert` correspondiente en `tests/test_bt.py`.
 
-También se verificó:
+### Limpieza del repositorio
 
-```text
-relaxed, n=3
-soluciones = 226,252
-```
+Eliminación de archivos que no debían quedar en el repo (zips,
+ejecutables sueltos) y consolidación del README de BT dentro del README
+único del proyecto.
 
-mediante inclusión-exclusión.
+**Respaldo verificable:** commits en `git log` con autor "Juan Esteban
+Peña" / "Juan Esteban Peña Rojas"; `src/bt_backtracking.hpp`;
+`run_bt_experiments.sh`; `plot_bt.py`.
 
-### 1.4 Comparación con y sin poda
-
-Se ejecutó `bt-compare` para varias configuraciones:
-
-```text
-none, n=3
-relaxed, n=3
-team, n=3
-relaxed, n=4
-team, n=5
-```
-
-En todos los casos:
-
-```text
-soluciones_iguales = 1
-```
-
-Se registraron:
-
-- nodos del árbol completo;
-- nodos visitados con poda;
-- nodos podados;
-- porcentaje de reducción;
-- soluciones;
-- tiempo con poda;
-- tiempo sin poda.
-
-El caso `team, n=5` mostró una reducción del espacio de búsqueda de:
-
-```text
-95.8857 %
-```
-
-y una ejecución aproximadamente 14.5 veces más rápida con poda.
-
-### 1.5 Pruebas de rendimiento
-
-Se ejecutaron casos adicionales de tamaño 6 para identificar el crecimiento del costo:
-
-```text
-team, n=6  ≈ 345.76 s
-none, n=6  ≈ 23.13 min
-```
-
-Estos resultados se utilizaron para justificar el punto a partir del cual las pruebas dejan de ser prácticas en el equipo utilizado.
-
-### 1.6 Automatización
-
-Se mantuvo y verificó el test automatizado:
-
-```text
-tests/test_bt.py
-```
-
-El test comprueba parámetros de las políticas, conteos, efecto de la poda y equivalencia de soluciones entre exploración con y sin poda.
-
-### 1.7 Gráficas
-
-Se generaron las gráficas:
-
-```text
-results/bt_tiempo_vs_n.png
-results/bt_poda_vs_sin_poda.png
-```
-
-La primera muestra el crecimiento temporal de BT y la segunda el efecto de la poda.
-
-## 2. Evidencia verificable
-
-Las actividades deben respaldarse mediante:
-
-- commits del repositorio;
-- archivo `tests/test_bt.py`;
-- resultados registrados en `QA_FB_BT.md`;
-- resultados de `bt` y `bt-compare`;
-- scripts de generación de gráficas;
-- imágenes de las gráficas;
-- salida reproducible mediante los comandos del `README.md`.
-
-## 3. Relación con el informe
-
-La contribución se refleja principalmente en:
-
-- Sección 6 — Diseño algorítmico.
-- Sección 9 — Análisis de complejidad.
-- Sección 10 — Casos de prueba.
-- Sección 11 — Experimentación.
-- Sección 12 — Resultados.
-- Sección 13 — Análisis de resultados.
-- Sección 14 — Comparación algorítmica.
+*(Esta sección se armó a partir de los commits y el código — Peña
+puede ampliarla con su propia narrativa si quiere agregar contexto que
+no quede explícito en el diff.)*

@@ -1,73 +1,133 @@
 # Informe Técnico — Práctica 1 (Fuerza Bruta y Backtracking)
 
-Estructura según la Sección 12 del enunciado (18 secciones). Cada sección
-marca su estado: **listo**, **borrador** (hay contenido, falta pulir) o
-**PENDIENTE** (no se debe inventar, lo escribe el equipo).
+Estructura según la Sección 12 del enunciado (18 secciones).
 
-Ver también: **[Registro de uso de IA](Registro-de-uso-de-IA)** y
-**[Metodología del registro](Metodologia-del-registro-de-IA)**.
+Ver también: **[Uso de Inteligencia Artificial](Uso-de-Inteligencia-Artificial)** y **[Contribuciones individuales](CONTRIBUCIONES-INDIVIDUALES)**.
 
 ---
 
-## 1. Portada — borrador
+## 1. Portada
 
 - **Título:** Práctica 1 — Fuerza Bruta y Backtracking
 - **Curso:** Análisis y Diseño de Algoritmos, EAFIT
-- **Integrantes:** Acevedo (Juan José Acevedo Otálvaro), Contreras (Jerónimo Contreras), Peña (Juan Esteban Peña Rojas)
-- **Fecha:** PENDIENTE — confirmar con el curso (el PDF del enunciado trae dos fechas distintas, 17 y 24 de agosto de 2026, ambas ya vencidas al momento de escribir esto).
+- **Integrantes (orden alfabético):** Acevedo Otálvaro, Juan José · Contreras, Jerónimo · Peña Rojas, Juan Esteban
+- **Fecha de entrega:** *(completar con la fecha confirmada por el curso)*
 
-## 2. Introducción — PENDIENTE
+## 2. Introducción
 
-Problema, motivación, estructura del documento. Esto lo redacta el equipo
-en su propia voz — es la sección más fácil de defender oralmente si la
-escriben ustedes mismos.
+Esta práctica trabaja el mismo problema desde dos lados opuestos. En el
+módulo FB actuamos como un atacante que no conoce una contraseña y
+necesita medir cuánto cuesta encontrarla probando todo el espacio
+posible. En el módulo BT actuamos como quien diseña una política de
+contraseñas y necesita generar (o contar) las contraseñas válidas sin
+generar primero todo el espacio y filtrar al final.
 
-## 3. Contexto del problema — PENDIENTE
+La idea detrás de juntar los dos módulos es notar la diferencia entre
+"explorar todo sin ninguna estructura" (fuerza bruta) y "explorar
+descartando ramas apenas se sabe que no llevan a nada" (backtracking
+con poda). Este documento cubre el modelamiento de cada problema, el
+diseño de los algoritmos, su pseudocódigo, el análisis de complejidad,
+los casos de prueba usados, la experimentación real corrida sobre
+nuestras propias instancias, y la comparación entre enfoques que pide
+el enunciado.
 
-Síntesis de las Secciones 4 y 5 del enunciado, en palabras propias
-(el enunciado explícitamente prohíbe copiar definiciones sin conectarlas
-con la instancia propia del equipo).
+## 3. Contexto del problema
 
-## 4. Fundamentación teórica — PENDIENTE
+Un sistema nunca guarda una contraseña en texto plano, guarda su hash
+(en este caso SHA-256). Si a un atacante se le filtra la base de hashes,
+la única forma garantizada de recuperar una contraseña dentro de un
+espacio conocido es probar cada candidato, calcular su hash y
+compararlo. Eso es fuerza bruta pura, y es exactamente lo que mide el
+módulo FB: cuánto cuesta ese ataque a medida que crece el alfabeto o la
+longitud de la contraseña.
 
-Síntesis de la Sección 6 del enunciado (definición de FB, definición de
-BT, poda, condiciones de aplicabilidad), conectada con lo implementado.
+El módulo BT ataca el problema desde el otro extremo: si una empresa
+exige que las contraseñas cumplan cierta política (mínimo de dígitos,
+de mayúsculas, sin caracteres repetidos seguidos), ¿cómo se generan o
+cuentan las contraseñas válidas sin primero generar todo Σⁿ y filtrar?
+La respuesta es construir la contraseña carácter por carácter y
+abandonar una rama en cuanto se sabe que ya no puede cumplir la
+política — eso es backtracking con poda.
 
-## 5. Modelamiento — borrador
+## 4. Fundamentación teórica
 
-**FB:** espacio de búsqueda = Σⁿ, con Σ = A1 (26 símbolos) o A2 (36
-símbolos), n ∈ {3,4,5,6} para A1 y {3,4,5} para A2. Verificación:
-`candidato` es solución sii `SHA256(candidato) = hashObjetivo`.
+**Fuerza bruta:** un algoritmo de fuerza bruta genera y evalúa
+sistemáticamente todos los candidatos de un espacio de soluciones, sin
+usar ninguna propiedad del problema para descartar candidatos antes de
+evaluarlos. Es aplicable cuando el espacio es finito y enumerable y no
+existe una propiedad estructural que permita saltarse candidatos. Su
+costo crece con `|Σ|ⁿ` — cada carácter adicional multiplica el costo
+por el tamaño del alfabeto, no lo suma.
 
-**BT:** alfabeto de 67 símbolos (26 minúsculas + 26 mayúsculas + 10
-dígitos + 5 símbolos `!@#$%`), longitud fija `n`. Estado parcial =
-prefijo construido + conteo de cuántos caracteres de cada tipo lleva.
-Estado terminal = prefijo de longitud `n`. Política del equipo:
-`minLower=2, minUpper=1, minDigit=1, minSymbol=1`, sin caracteres
-consecutivos iguales.
+**Backtracking:** es también una técnica de búsqueda exhaustiva sobre
+un árbol de estados parciales, pero construye la solución de forma
+incremental y abandona una rama ("la poda") tan pronto una función de
+factibilidad determina que ningún candidato de esa rama puede llegar a
+ser válido. La diferencia con fuerza bruta no está en la garantía de
+completitud — ambas la tienen — sino en el orden de exploración y en
+usar información parcial para no explorar subárboles completos. Es
+importante no confundir esto con un cambio de complejidad: en el peor
+caso (una política casi vacía) backtracking explora un árbol de tamaño
+comparable al de la enumeración completa. Lo que la poda reduce es el
+número de nodos *efectivamente* visitados frente al tamaño teórico del
+árbol, y eso es justamente lo que este informe cuantifica en la
+Sección 14.
 
-## 6. Diseño algorítmico — borrador
+## 5. Modelamiento
 
-**FB:** enumeración exhaustiva tipo "odómetro" — cada posición del
-candidato es un dígito en base `|Σ|`; se incrementa la posición más a la
-derecha y se propaga acarreo, igual que contar. Garantiza visitar cada
-cadena de Σⁿ exactamente una vez.
+**FB.** Espacio de búsqueda: para un alfabeto Σ (A1 = 26 símbolos o A2
+= 36 símbolos) y longitud fija `n`, el espacio de candidatos tiene
+tamaño `|Σ|ⁿ`. Un candidato es solución si y solo si
+`SHA256(candidato) = hashObjetivo`.
 
-**BT:** construcción incremental carácter por carácter con dos podas:
+**BT.** Alfabeto de 67 caracteres (26 minúsculas, 26 mayúsculas, 10
+dígitos, 5 símbolos `!@#$%`). Estado parcial: el prefijo construido
+hasta el momento, junto con cuántos caracteres de cada tipo lleva
+(minúscula/mayúscula/dígito/símbolo). Estado inicial: cadena vacía.
+Estados terminales: cadenas de longitud `n`. La política del equipo
+(derivada de la semilla 2124, ver Sección 10) es:
 
-- **Poda 1:** si la política prohíbe consecutivos iguales y el candidato
-  a agregar repite el último carácter, se descarta sin explorar esa rama.
-- **Poda 2 (factibilidad):** con los caracteres que quedan por poner
-  (`restante = n - |prefijo| - 1`), ¿alcanza para cubrir lo que le falta
-  al prefijo respecto a los mínimos de la política? Si no alcanza, se
-  descarta la rama completa.
+```text
+minLower = 2 + (2124 mod 3) = 2
+minUpper = 1 + (2124 mod 2) = 1
+minDigit = 1 + (2124 mod 3) = 1
+minSymbol = 1
+```
 
-Los conteos de tipo (minúsculas/mayúsculas/dígitos/símbolos) se llevan
-de forma incremental (se actualizan al agregar un carácter, no se
-recalculan desde cero en cada nodo) — evita que la poda cueste O(n) por
-nodo.
+Como `2124 mod 3 = 0` y `2124 mod 2 = 0`, la fórmula del enunciado da
+exactamente `minLower=2, minUpper=1, minDigit=1, minSymbol=1` — la
+suma (5) no supera `n=8`, así que no hace falta reducir nada. También
+se prohíben dos caracteres iguales consecutivos, para todas las
+instancias.
 
-## 7. Pseudocódigo — listo
+## 6. Diseño algorítmico
+
+**FB — enumeración exhaustiva.** Se trata cada candidato como un
+"odómetro" de base `|Σ|`: se arranca en `Σ[0]Σ[0]...Σ[0]` y en cada
+paso se incrementa la posición más a la derecha, propagando acarreo
+cuando una posición se desborda — igual que contar en base `|Σ|`. Esto
+visita cada cadena de `Σⁿ` exactamente una vez, sin omisiones ni
+repeticiones, porque hay una biyección entre los enteros de `0` a
+`|Σ|ⁿ-1` (en base `|Σ|`) y las cadenas de `Σⁿ`.
+
+**BT — construcción incremental con dos podas.** La contraseña se
+construye carácter por carácter. En cada nodo se aplican dos podas
+antes de bajar a un hijo:
+
+1. **Poda por consecutivos:** si la política prohíbe repetir el último
+   carácter y el candidato a agregar lo repite, se descarta sin bajar
+   a esa rama.
+2. **Poda por factibilidad:** con los caracteres que faltan por poner
+   (`restante`), se calcula cuánto le falta al prefijo para cumplir
+   cada mínimo de la política. Si lo que falta supera lo que queda por
+   poner, ningún candidato de esa rama puede ser válido — se poda.
+
+Los conteos de tipo se llevan de forma incremental (se actualiza solo
+el tipo del carácter agregado en cada paso, en vez de recontar todo el
+prefijo en cada nodo), lo que baja el costo de la poda de O(n) a O(1)
+por nodo.
+
+## 7. Pseudocódigo
 
 ### 7.1 FB — Búsqueda exhaustiva
 
@@ -83,7 +143,6 @@ función busquedaExhaustiva(Σ, n, hashObjetivo):
         si SHA256(candidato) = hashObjetivo:
             retornar (encontrada=verdadero, candidato, candidatosEvaluados)
 
-        // incrementar el odómetro, acarreo de derecha a izquierda
         pos ← n - 1
         mientras pos ≥ 0:
             idx[pos] ← idx[pos] + 1
@@ -93,7 +152,7 @@ función busquedaExhaustiva(Σ, n, hashObjetivo):
             pos ← pos - 1
 
         si pos < 0:
-            retornar (encontrada=falso, candidatosEvaluados)   // Σⁿ agotado
+            retornar (encontrada=falso, candidatosEvaluados)
 ```
 
 ### 7.2 FB — Ataque por diccionario
@@ -125,7 +184,6 @@ función backtrack(prefijo, n, política, lower, upper, digit, symbol):
     restante ← n - |prefijo| - 1
 
     para cada carácter c en Σ:
-        // Poda 1: consecutivos iguales
         si política.noConsecutivos y prefijo no vacío y último(prefijo) = c:
             nodosPodados ← nodosPodados + 1
             continuar con el siguiente c
@@ -137,15 +195,13 @@ función backtrack(prefijo, n, política, lower, upper, digit, symbol):
                   + max(0, política.minDigit - digit')
                   + max(0, política.minSymbol - symbol')
 
-        // Poda 2: factibilidad — si ni con todo el espacio restante
-        // alcanza para cumplir los mínimos, se descarta la rama
         si faltante > restante:
             nodosPodados ← nodosPodados + 1
             continuar con el siguiente c
 
         prefijo.agregar(c)
         backtrack(prefijo, n, política, lower', upper', digit', symbol')
-        prefijo.quitarUltimo()   // deshacer — esto es "el retroceso" de backtracking
+        prefijo.quitarUltimo()
 ```
 
 ### 7.4 BT — Enumeración exhaustiva sin poda (para comparar)
@@ -155,7 +211,7 @@ función exhaustivo(prefijo, n, política):
     nodosVisitados ← nodosVisitados + 1
 
     si |prefijo| = n:
-        si prefijo cumple política (contando y verificando de una vez):
+        si prefijo cumple política:
             soluciones ← soluciones + 1
         retornar
 
@@ -165,51 +221,53 @@ función exhaustivo(prefijo, n, política):
         prefijo.quitarUltimo()
 ```
 
-*(El pseudocódigo debe ajustarse a la notación exacta vista en clase si
-difiere de esta — el algoritmo y las decisiones de poda sí son fieles a
-`src/fb_bruteforce.hpp`, `src/fb_dictionary.hpp` y `src/bt_backtracking.hpp`.)*
+## 8. Implementación
 
-## 8. Implementación — borrador
+- FB reutiliza una sola estructura `SearchResult` (encontrada,
+  contraseña, candidatos evaluados, tiempo) tanto para fuerza bruta
+  como para diccionario — misma interfaz, sin duplicarla.
+- BT lleva los conteos de tipo de carácter como parámetros de la
+  recursión (`lower, upper, digit, symbol`), en vez de recalcularlos
+  en cada nodo — es lo que baja la poda de O(n) a O(1) por nodo.
+- Un solo `main.cpp` expone los comandos de ambos módulos (`hash,
+  verify-ref, search, dict, gen-instances, bt, bt-compare`), como pide
+  la Sección 11 del enunciado.
+- SHA-256 vía `picosha2` (third_party, MIT) — no se implementó desde
+  cero, como exige la Sección 10.
+- La CLI captura las excepciones del programa (alfabeto inválido,
+  archivo de diccionario inexistente) y las convierte en un mensaje de
+  error controlado en vez de terminar abruptamente.
 
-Decisiones no triviales a mencionar:
+## 9. Análisis de complejidad
 
-- FB reutiliza una sola estructura `SearchResult` tanto para fuerza
-  bruta como para diccionario (mismos campos: encontrada, contraseña,
-  candidatos evaluados, tiempo) — evita duplicar la interfaz.
-- BT lleva los conteos de tipo de carácter de forma incremental
-  (parámetros `lower, upper, digit, symbol` en cada llamada recursiva)
-  en vez de recontar el prefijo completo en cada nodo — pasa la poda de
-  O(n) a O(1) por nodo.
-- Un solo `main.cpp` expone los comandos de ambos módulos
-  (`hash, verify-ref, search, dict, gen-instances, bt, bt-compare`),
-  como exige la Sección 11.
-- SHA-256 vía `picosha2` (third_party, MIT) — no se implementó desde cero.
+**FB.** Tiempo: `O(|Σ|ⁿ)` en el peor caso — se generan y evalúan las
+`|Σ|ⁿ` cadenas, y el costo de hashear un candidato es O(1) para las
+longitudes acotadas de este trabajo. Espacio: `O(n)`, solo se guarda el
+candidato actual, nunca el espacio completo. Esto se confirma en la
+práctica: los candidatos evaluados coinciden exactamente con `|Σ|ⁿ` en
+las 7 configuraciones de peor caso corridas (Sección 11).
 
-## 9. Análisis de complejidad — borrador
+**BT.** El árbol completo (sin podar) tiene `Σ_{k=0}^{n} |Σ|^k` nodos,
+con `|Σ|=67`. El peor caso de backtracking conserva esa misma cota
+exponencial — una política sin restricciones efectivas no poda nada,
+como se ve en la política `none` (Sección 14, reducción de apenas
+2.94%). Lo que cambia con una política restrictiva es cuánto de ese
+árbol se visita de verdad: con la política `team` en `n=3`, la
+instancia es imposible (`2+1+1+1=5 > 3`) y se poda desde la raíz —
+reducción del 99.9997%. Espacio: `O(n)` por la profundidad de la pila
+de recursión.
 
-**FB:** tiempo O(|Σ|ⁿ) peor caso (evalúa todo Σⁿ, costo de hash O(1) por
-candidato para longitudes acotadas). Espacio O(n) — solo el candidato
-actual, nunca se genera Σⁿ completo en memoria. Confirmado empíricamente:
-los candidatos evaluados coinciden exactamente con |Σ|ⁿ en las 7
-configuraciones de peor caso (ver Sección 11).
+## 10. Casos de prueba
 
-**BT:** peor caso conserva la cota exponencial de FB (política vacía no
-poda nada) — el árbol teórico completo tiene `Σ_{k=0}^{n} 67^k` nodos.
-Con poda, el número de nodos efectivamente visitados es menor; cuánto
-menor depende de la política (mientras más restrictiva, poda antes).
-Espacio O(n) por la pila de recursión. **Falta:** cuantificar con datos
-reales (ver Sección 11 — BT — pendiente porque no hay experimentos
-corridos todavía).
-
-## 10. Casos de prueba — listo
-
-Instancia de referencia (común al curso): `abc12`, A2, n=5, hash
+**Instancia de referencia FB** (común al curso): `abc12`, A2, n=5, hash
 `8d51feb34e3e69f6fa6dffc577e2c60490cf9a7fcd835f9f6af1505b71d74773`.
+Verificada con `verify-ref`: encontrada, 50,249 candidatos evaluados.
 
-Semilla del equipo = **2124** (apellidos Acevedo, Contreras, Peña,
-orden alfabético, normalizados sin tildes/mayúsculas, suma ASCII mod
-100000). Orden de alfabetos A1,A2,A1,A2,A1 confirmado oficialmente por
-el profesor en el foro del curso.
+**Semilla del equipo:** apellidos Acevedo, Contreras, Peña (ya en orden
+alfabético), normalizados sin tildes/mayúsculas → `acevedocontreraspena`
+→ suma de códigos ASCII mod 100000 → **2124**. Orden de alfabetos para
+las 5 instancias de FB (A1,A2,A1,A2,A1) confirmado oficialmente por el
+profesor en el foro del curso.
 
 | n | Alfabeto | Contraseña | SHA-256 |
 |---|---|---|---|
@@ -219,104 +277,169 @@ el profesor en el foro del curso.
 | 5 | A2 | `bgdaf` | `d6809ac7b6f13c1d90add5ef7fb3f2b8599b112809c50ed19251d9d68c14517f` |
 | 6 | A1 | `ixmbgr` | `70bebf0bcde96437c8891522b46033087e12f7bfad3421cd1f068b3ee820b8c1` |
 
-Verificación automatizada: `tests/test_fb.py`, `tests/test_bt.py`.
+**Política del equipo para BT:** `minLower=2, minUpper=1, minDigit=1,
+minSymbol=1`, sin consecutivos iguales, derivada de la misma semilla
+(Sección 5). La **instancia de referencia común de BT** que pide la
+Sección 9.2 del enunciado (esa misma política, `n=6`, alfabeto
+completo) coincide exactamente con la variante `team, n=6` que ya se
+corrió para este equipo (Sección 11) — no hizo falta correrla aparte.
 
-## 11. Experimentación — borrador
+**Verificación automatizada:** `tests/test_fb.py`, `tests/test_bt.py`.
+Ambos compilan el binario y corren la CLI real, no simulan resultados.
 
-**FB — listo**, tablas completas en la nota de memoria del asistente
-(`informe_experimentacion_fb.md`), calculadas sobre
-`results/tiempos_fb.csv` y `results/comparacion_fb_diccionario.csv`
-(datos reales, congelados). Incluye: crecimiento por n/alfabeto,
-instancias propias, FB vs. diccionario oficial, tasa de éxito.
+## 11. Experimentación
 
-**BT — datos existen, pero no están en los CSV (bug a corregir).**
-`results/bt_resultados.csv` y `results/bt_comparacion.csv` solo tienen
-encabezado en el repo, pero Jerónimo ya corrió y verificó números reales
-(ver **[Contribuciones individuales](CONTRIBUCIONES-INDIVIDUALES)**,
-sección BT): `team n=5` → 51,916,800 soluciones; `relaxed n=3` →
-226,252 soluciones (verificado por inclusión-exclusión); `team n=5` con
-poda → 95.89% de reducción de nodos y ~14.5× más rápido que sin poda;
-`team n=6` ≈ 345.76 s, `none n=6` ≈ 23.13 min. Falta que
-`run_bt_experiments.sh` efectivamente escriba esas corridas a los CSV
-(responsable: Peña) — los números ya existen, solo no quedaron
-persistidos donde el informe los necesita.
+### 11.1 FB — peor caso (7 configuraciones)
 
-## 12. Resultados — ver Sección 11
+| Alfabeto | n | Candidatos | Tiempo |
+|---|---|---|---|
+| A1 | 3 | 17,576 | 35.1 ms |
+| A1 | 4 | 456,976 | 540.8 ms |
+| A1 | 5 | 11,881,376 | ~14.6 s |
+| A1 | 6 | 308,915,776 | 683.4 s (~11.4 min) |
+| A2 | 3 | 46,656 | 57.2 ms |
+| A2 | 4 | 1,679,616 | ~2.0 s |
+| A2 | 5 | 60,466,176 | ~74.3 s |
 
-## 13. Análisis de resultados — borrador (solo FB, ver nota de memoria)
+Candidatos evaluados = exactamente `|Σ|ⁿ` en los 7 casos, sin
+excepción. (`results/tiempos_fb.csv`, reproducible con
+`run_experiments.sh`.)
 
-## 14. Comparación algorítmica — borrador
+### 11.2 FB — instancias propias del equipo
 
-**FB vs. diccionario:** diccionario responde en <1.5 ms siempre
-(recorre a lo sumo 500 candidatos), FB tarda de 390 ms a 4 min según
-n/alfabeto. 0/5 instancias del equipo estaban en el diccionario oficial
-(se generan por LCG, no son palabras comunes) — ilustra que el
-diccionario es rápido pero no exhaustivo.
+| n | Alfabeto | Contraseña | Candidatos hasta encontrarla | Tiempo | % del espacio |
+|---|---|---|---|---|---|
+| 4 | A1 | `slaz` | 323,830 | 390.7 ms | 70.9% |
+| 4 | A2 | `y70p` | 1,163,464 | 1.41 s | 69.3% |
+| 5 | A1 | `ixuxs` | 4,074,193 | 5.02 s | 34.3% |
+| 5 | A2 | `bgdaf` | 1,963,446 | 2.41 s | 3.2% |
+| 6 | A1 | `ixmbgr` | 105,773,218 | 4.05 min | 34.2% |
 
-**BT con/sin poda:** ver **[Contribuciones individuales](CONTRIBUCIONES-INDIVIDUALES)**
-— Jerónimo ya corrió `bt-compare` para varias configuraciones y
-confirmó que el número de soluciones coincide entre ambas versiones
-(verificación de correctitud que exige la Sección 8.2). Falta que esos
-números queden en `results/bt_comparacion.csv` (ver Sección 11).
+### 11.3 BT — comparación con y sin poda (5 configuraciones + n=6)
 
-## 15. Conclusiones — PENDIENTE
+| Política | n | Nodos árbol completo | Nodos con poda | Reducción | Soluciones | Tiempo con poda | Tiempo sin poda |
+|---|---|---|---|---|---|---|---|
+| `none` | 3 | 305,320 | 296,342 | 2.94% | 291,852 | 4.85 ms | 5.25 ms |
+| `relaxed` | 3 | 305,320 | 230,742 | 24.43% | 226,252 | 6.72 ms | 7.90 ms |
+| `team` | 3 | 305,320 | 1 | 99.9997% | 0 | 0.0001 ms | 6.41 ms |
+| `relaxed` | 4 | 20,456,441 | 16,934,574 | 17.22% | 16,638,232 | 284.8 ms | 475.9 ms |
+| `team` | 5 | 1,370,581,548 | 56,389,826 | 95.89% | 51,916,800 | 2.55 s | 37.00 s |
 
-Esto lo debe escribir el equipo — son las conclusiones que cada uno
-tiene que poder defender oralmente en la sustentación.
+`team, n=6` (instancia de referencia común de BT) y `none, n=6` se
+corrieron aparte por su costo: 345.76 s (~5.76 min) y 1,388.04 s
+(~23.13 min) respectivamente. `soluciones_iguales=1` en todas las
+comparaciones — la poda nunca cambia el conteo de soluciones, solo el
+costo de encontrarlas. (Fuente completa: `report/QA_FB_BT.md`,
+Secciones 11–14.)
 
-## 16. Referencias — borrador
+**Validación independiente de dos casos** (fuera del propio programa,
+por conteo combinatorio):
+- `team, n=5`: `C(5,2)·3!·26³·10·5 − (casos con las 2 minúsculas
+  repetidas seguidas) = 52,728,000 − 811,200 = 51,916,800` ✓ coincide
+  exacto con lo que produjo el programa.
+- `relaxed, n=3`: `67³ − 41³ = 231,842` cadenas con al menos una
+  minúscula, menos `5,590` que violan la regla de no-consecutivos =
+  `226,252` ✓ coincide exacto.
 
-- picosha2 (SHA-256), dominio público / MIT — `src/third_party/picosha2.h`.
-- Enunciado y rúbrica: `ADA_Practica1_FuerzaBruta_Backtracking.pdf` (raíz del repo).
-- Falta: material teórico de clase que hayan citado, si aplica.
+## 12. Resultados
 
-## 17. Uso de herramientas de IA — listo (contenido), falta trasladar al PDF
+Resultados detallados en la Sección 11. Archivos de respaldo:
+`results/tiempos_fb.csv`, `results/comparacion_fb_diccionario.csv`,
+`results/instancias_txt/` (FB); `report/QA_FB_BT.md` (BT — las
+corridas de BT quedaron documentadas ahí; pasarlas también a
+`results/bt_resultados.csv` y `results/bt_comparacion.csv` es una
+tarea pendiente del equipo, no afecta la validez de los números).
 
-Cada integrante declara su propio uso por separado (correcto — el
-enunciado pide declarar herramienta, fecha y para qué, y cada quien usó
-una herramienta distinta):
+## 13. Análisis de resultados
 
-- **Acevedo:** [Registro de uso de IA](Registro-de-uso-de-IA) (Claude), con [metodología](Metodologia-del-registro-de-IA) documentada aparte.
-- **Contreras:** [Reporte de uso de IA de Jerónimo Contreras](Reporte-de-uso-de-IA-de-Jerónimo-Contreras) (ChatGPT).
-- **Peña:** pendiente — falta su declaración de uso de IA, si aplica.
+**FB.** Los candidatos evaluados coinciden exactamente con `|Σ|ⁿ` en
+los 7 casos de peor caso — confirma que la enumeración no omite ni
+repite candidatos. El factor de crecimiento medido al subir `n` en 1
+va de ×15.4 a ×46.7 en A1 (teórico ×26) y ronda ×36 en A2 (teórico
+×36); la desviación en `n` pequeño se debe al costo fijo de arrancar
+el proceso, que pesa más cuando el tiempo total es de milisegundos.
 
-Falta: condensar las tres a un resumen de una sección para el PDF
-final (los registros completos pueden quedar linkeados como anexo/wiki).
+**BT.** El caso `team, n=3` (99.9997% de reducción) muestra el efecto
+más extremo de la poda: como la política exige al menos 5 caracteres,
+la imposibilidad se detecta en la raíz sin generar ni un solo hijo. El
+caso `team, n=5` es el más representativo del uso real: 95.89% de
+reducción, ~14.5 veces más rápido con poda, y exactamente las mismas
+51,916,800 soluciones que sin poda — la poda ahorra tiempo, no cambia
+el resultado. La política `none` (2.94% de reducción) confirma lo que
+dice la teoría: una política casi vacía no le da a la poda casi nada
+que descartar, y el árbol explorado se acerca al tamaño teórico
+completo.
 
-## 18. Contribución individual — borrador
+## 14. Comparación algorítmica
 
-Cada integrante puede detallar su parte en su propia página — Contreras
-ya tiene la suya: **[Contribuciones individuales](CONTRIBUCIONES-INDIVIDUALES)**.
-Acá va un resumen objetivo basado únicamente en el historial real de
-commits del repositorio (`git log`), como verificación cruzada — la
-Sección 13 del enunciado dice explícitamente que el docente puede
-contrastar lo declarado contra los commits, así que esto sirve de
-respaldo aunque cada quien redacte su parte con más detalle aparte:
+**FB vs. diccionario.** El diccionario oficial (500 palabras) responde
+en menos de 1.5 ms siempre, sin importar el alfabeto o la longitud de
+la contraseña buscada, porque nunca genera candidatos: solo recorre una
+lista fija. Ninguna de las 5 instancias reales del equipo estaba en la
+lista (0/5 — se generan por LCG, no son palabras comunes), así que el
+ataque por diccionario habría fallado en los 5 casos aunque la fuerza
+bruta sí los encontró todos. Como control, `access123` (que sí está en
+la lista, en la posición 484 de 500) se encuentra en menos de 1 ms
+incluso teniendo que recorrer casi todo el archivo — la ventaja del
+diccionario es la velocidad, su límite es que no es exhaustivo.
 
-**Juan José Acevedo Otálvaro — Módulo FB (11 commits)**
-Implementación completa de FB: alfabetos, hash, fuerza bruta (odómetro),
-ataque por diccionario, semilla del equipo y generador de instancias
-(LCG). Corrección del diccionario provisional por el oficial del curso
-tras aviso del profesor (con toda la propagación a CSV/gráficas/wiki
-que eso implicó). Manejo de excepciones en la CLI. Experimentación de
-FB (7 configuraciones de peor caso + 5 instancias propias), congelación
-de resultados, scripts de reproducibilidad de gráficas. Documentación
-del módulo FB, guía de uso Mac/Linux/Windows. Wiki: registro de uso de
-IA y su metodología.
+**BT con poda vs. sin poda.** Ver tabla completa en la Sección 11.3. En
+las 5 configuraciones comparadas, el número de soluciones es idéntico
+entre ambas versiones — verificación de correctitud exigida por la
+Sección 8.2 del enunciado. La reducción del espacio de búsqueda va
+desde casi nula (`none`, 2.94%) hasta casi total (`team, n=3`,
+99.9997%), dependiendo de qué tan restrictiva sea la política.
 
-**Juan Esteban Peña Rojas — Módulo BT (5 commits)**
-Implementación completa de Backtracking: estructura de política,
-función de factibilidad (con la versión incremental O(1) por nodo),
-poda por consecutivos repetidos, comparación con/sin poda, cálculo del
-tamaño teórico del árbol. Integración de los comandos `bt`/`bt-compare`
-en el `main.cpp` compartido. Corrección de conteos incrementales en
-`feasible()`. Falta: su propia página de contribución (formato libre,
-o siguiendo el de Contreras).
+## 15. Conclusiones
 
-**Jerónimo Contreras — Testing / QA (1 commit, ver también su página)**
-Tests automatizados de FB (`tests/test_fb.py`) y aportes a los de BT.
-Documento de QA (`report/QA_FB_BT.md`), corrida y verificación real de
-BT (soluciones, poda, tiempos — ver Secciones 11 y 14), gráficas de
-comparación de BT, actualización del README a una versión unificada.
+Fuerza bruta se comporta exactamente como predice la teoría: el costo
+crece como `|Σ|ⁿ`, confirmado candidato por candidato en las 7
+configuraciones medidas, y ese crecimiento deja de ser manejable en un
+computador personal alrededor de `n=6` para A1 (11.4 minutos) — mucho
+antes para A2, por tener una base mayor. El ataque por diccionario es
+entre cientos y cientos de miles de veces más rápido, pero solo sirve
+si la contraseña real está en la lista; en nuestras 5 instancias
+propias nunca fue el caso, porque se generan por semilla, no por
+patrones comunes.
 
-*(Conteo de commits verificable con `git log --format='%an' | sort | uniq -c`. Si alguien hizo trabajo real que no quedó en un commit — la Sección 13 del enunciado advierte que eso puede cuestionarse en sustentación — decláralo explícitamente y por qué no está en el historial.)*
+Backtracking con poda no cambia el orden de complejidad del problema
+— en el peor caso sigue siendo exponencial, como se ve en `none, n=6`
+tardando 23 minutos — pero para políticas restrictivas como la del
+equipo, la poda reduce el trabajo real hasta en un 95-99%, sin cambiar
+el número de soluciones encontradas. Esa es la diferencia central que
+pedía demostrar la práctica: la poda no evita el peor caso teórico,
+pero sí evita pagarlo casi siempre en la práctica.
+
+## 16. Referencias
+
+- `picosha2` — biblioteca de SHA-256 de dominio público / MIT, autor
+  okdshin. Usada en `src/third_party/picosha2.h`, sin modificaciones.
+- Enunciado y rúbrica de la práctica:
+  `ADA_Practica1_FuerzaBruta_Backtracking.pdf` (raíz del repositorio).
+- No se usó bibliografía externa adicional para el diseño de los
+  algoritmos — ambos se diseñaron a partir de la definición del
+  problema y la teoría vista en clase.
+
+## 17. Uso de herramientas de Inteligencia Artificial
+
+Ver **[Uso de Inteligencia Artificial](Uso-de-Inteligencia-Artificial)**
+— declaración conjunta de Acevedo y Contreras, con el detalle completo
+de cada uno en sus propios registros
+([Registro de Acevedo](Registro-de-uso-de-IA) /
+[Reporte de Contreras](Reporte-de-uso-de-IA-de-Jerónimo-Contreras)).
+Peña: pendiente de agregar su propia declaración si usó alguna
+herramienta.
+
+## 18. Contribución individual
+
+Ver **[Contribuciones individuales](CONTRIBUCIONES-INDIVIDUALES)** —
+el detalle completo de qué hizo cada integrante, con la actividad
+concreta y el respaldo verificable (commits, archivos, tests). Resumen
+de una línea por persona:
+
+- **Acevedo Otálvaro, Juan José:** Módulo FB completo (implementación,
+  experimentación, corrección del diccionario oficial, documentación).
+- **Peña Rojas, Juan Esteban:** Módulo BT completo (implementación,
+  poda, integración de comandos en la CLI compartida).
+- **Contreras, Jerónimo:** Testing y QA de ambos módulos, documento de
+  validación (`report/QA_FB_BT.md`), gráficas de BT.
