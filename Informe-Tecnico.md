@@ -423,12 +423,9 @@ pero sí evita pagarlo casi siempre en la práctica.
 ## 17. Uso de herramientas de Inteligencia Artificial
 
 Ver **[Uso de Inteligencia Artificial](Uso-de-Inteligencia-Artificial)**
-— declaración conjunta de Acevedo y Contreras, con el detalle completo
-de cada uno en sus propios registros
-([Registro de Acevedo](Registro-de-uso-de-IA) /
-[Reporte de Contreras](Reporte-de-uso-de-IA-de-Jerónimo-Contreras)).
-Peña: pendiente de agregar su propia declaración si usó alguna
-herramienta.
+— declaración de Acevedo y Contreras, con el registro completo de cada
+uno desplegable ahí mismo. Peña: pendiente de agregar su propia
+declaración si usó alguna herramienta.
 
 ## 18. Contribución individual
 
