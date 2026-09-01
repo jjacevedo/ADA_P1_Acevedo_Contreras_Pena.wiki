@@ -6,7 +6,7 @@ Declaración según lo que exige la Sección 14 del enunciado: herramienta, per�
 |---|---|---|
 | Acevedo Otálvaro, Juan José | Claude (Claude Code) | 23 al 31 de agosto de 2026 |
 | Contreras, Jerónimo | ChatGPT (OpenAI) | agosto de 2026 |
-| Peña Rojas, Juan Esteban | pendiente | — |
+| Peña Rojas, Juan Esteban | ChatGPT (OpenAI) | agosto de 2026 |
 
 ---
 
@@ -979,7 +979,12 @@ El uso de IA se realizó como herramienta de apoyo para comprensión, diagnósti
 
 ## Peña — Módulo BT
 
-Pendiente — falta que Peña agregue su propia declaración (herramienta, período, para qué), si usó alguna, siguiendo el mismo formato de arriba.
+Uso básico: consultas puntuales de depuración (errores de compilación
+y comportamiento inesperado del código) y preguntas conceptuales sobre
+backtracking y poda. No se usó para diseñar el algoritmo ni para
+generar resultados — la implementación de `src/bt_backtracking.hpp` y
+la experimentación de BT son trabajo propio, ejecutado y verificado
+por él.
 
 ---
 

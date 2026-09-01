@@ -423,9 +423,9 @@ pero sí evita pagarlo casi siempre en la práctica.
 ## 17. Uso de herramientas de Inteligencia Artificial
 
 Ver **[Uso de Inteligencia Artificial](Uso-de-Inteligencia-Artificial)**
-— declaración de Acevedo y Contreras, con el registro completo de cada
-uno desplegable ahí mismo. Peña: pendiente de agregar su propia
-declaración si usó alguna herramienta.
+— declaración de los tres integrantes (Acevedo y Contreras con el
+registro completo desplegable ahí mismo; Peña con un uso más básico,
+solo depuración y preguntas conceptuales).
 
 ## 18. Contribución individual
 
